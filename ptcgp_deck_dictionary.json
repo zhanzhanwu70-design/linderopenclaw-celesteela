@@ -1,8 +1,8 @@
 {
  "metadata": {
   "name": "PTCGP 牌組名稱中英字典",
-  "version": "4.28",
-  "last_updated": "2026-11-28",
+  "version": "4.29",
+  "last_updated": "2026-11-29",
   "notes": "用於 Meta 分析時翻譯牌組名稱。發布 Meta 前必須先查本字典；缺漏翻譯需補進字典再發布。翻譯若有錯誤請糾正。",
   "last_video_ingest_update": "2026-06-02T16:09Z",
   "c1_dual_fusion_added": "2026-10-29",
@@ -15,7 +15,7 @@
    "Team Rockets Raticate ex",
    "Team Rockets Weezing ex"
   ],
-  "deck_names_count": 932,
+  "deck_names_count": 935,
   "card_names_count": 1543
  },
  "corrections": [
@@ -1542,7 +1542,10 @@
   "Mega Tyranitar ex Morpeko": "超級班基拉斯ex 莫魯貝可",
   "Milotic ex Greninja": "美納斯ex 甲賀忍蛙",
   "Samurott Greninja": "大劍鬼 甲賀忍蛙",
-  "Wailord Charcadet": "吼鯨王 炭小侍"
+  "Wailord Charcadet": "吼鯨王 炭小侍",
+  "Mega Lopunny ex Mega Lucario ex": "超級長耳兔ex 超級路卡利歐 ex",
+  "Mega Lucario ex Snorlax": "超級路卡利歐 ex 卡比獸",
+  "Mega Pinsir ex Mantyke": "超級凱羅斯ex 小球飛魚"
  },
  "card_names": {
   "Bulbasaur": "妙蛙種子",
@@ -3089,7 +3092,7 @@
   "Toxtricity": "電音魔",
   "Toxtricity ex": "電音魔 ex"
  },
- "last_updated": "2026-11-28",
+ "last_updated": "2026-11-29",
  "Mega Sableye ex": "超級勾魂眼 ex",
  "Mega Sableye": "超級勾魂眼",
  "Dedenne": "咚咚鼠",

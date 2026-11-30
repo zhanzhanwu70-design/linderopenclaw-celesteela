@@ -84,3 +84,8 @@
 ## 模型備援的隱含前提（2026-11-27 教訓）
 - minimax 與 minimax-portal 兩個 provider **共用同一 baseUrl `api.minimax.io`**：把兩者都列為 fallback 不等於跨主機備援，該主機 DNS／連線層級故障會一次打掉全部備援（2026-11-27 三日彙整連敗四次即此因）。真正的跨主機備援需接 openai，但 `providers.openai` 目前無 apiKey，接上屬 gateway 設定變更，需 Linder 授權。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
 - 排程連續失敗時先查失敗訊息層級：`network connection error`／`DNS lookup ... failed`＝主機層級，`API rate limit reached`＝配額層級，兩者處置不同。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+
+## 三日彙整貼文交付後的查核流程（2026-11-30 確立）
+- 查核對象：`memory/ptcgp_meta_<YYYYMMDD>_std_comb.json`（原始數字）＋ `memory/ptcgp_meta_discord_<YYYYMMDD>.md`（筆記敘事）。前五 AWR／份額、三日變化、族群、份額前三、陷阱、對局數、C1 新舊卡差距逐項對照，貼文的四捨五入只允許到小數點後兩位，不得改動數值本身。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+- **判讀「是否已送達」一律看 `openclaw cron runs` 的 `delivered=true`，不看 job `state`**（state 取最後一次 run，成功後再有失敗會顯示 error）。這是 11-27 與 11-30 兩次誤判的根因。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+- 失敗提醒（`Automation ... failed N times`）可能是 stale alert：先查 runs 時間線確認之後是否有成功 run；若貼文已 delivered 則不需重跑、不需回報使用者。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
