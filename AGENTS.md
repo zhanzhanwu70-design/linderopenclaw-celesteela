@@ -203,3 +203,9 @@ OPENAI_API_KEY_DIR = /home/amr/.openclaw/secrets/openai-api-key.txt
 - 三日彙整 `6ddc8b4c` 與每日記錄 `09c7940b` 的 fallback 全部落在 minimax 家族（minimax／minimax-portal 兩條線但同一組 endpoint）。2026-11-27 10:16 起 `api.minimax.io` DNS／連線層故障，兩個 job 與其他 agent 多數 job 同時掛掉（`network connection error`／`DNS lookup for the provider endpoint failed`／429），三日彙整貼文因此延遲約一小時才送出。
 - `providers.openai` 目前無 apiKey（models list 顯示 Auth=no），無法直接作為跨 provider 備援；要用需先取得憑證並寫入 config。
 - 故障排除法：`getent hosts api.minimax.io` 與 `node -e dns.lookup(...)` 若本機正常，即為對端／上游解析問題，不需改本機網路設定。
+
+### Keep-Alive 排程的 provider 風險（2026-12-01 實測）
+- `880b5c17`（Celesteela Keep-Alive，每 3h）於 11-30～12-01 **連續 10 輪 provider 層失敗後被 scheduler 自動停用**（DNS lookup failed／network connection error／rate limit 各半），手動觸發同樣失敗 → 障礙在 minimax 上游（Akamai 解析與路由抖動＋共享 Token Plan 額度見底），非 job 設定。已 `openclaw cron enable 880b5c17` 重新啟用（next 12-01 07:02）。
+- **目前沒有任何可用跨 provider 備援**：`providers.openai` 無 apiKey；`secrets/openai-api-key.txt` 直接打 API 回 **429 `credit_balance_exhausted`**（無 credits）；`api.openai.com` 在本機解析 IPv6-only 且 node 直連 `UND_ERR_CONNECT_TIMEOUT`；`api.minimaxi.com`（CN 端點）以現有 minimax key 回 **401 invalid api key**。要真正開啟跨 provider 備援需 Linder 補 openai credits／另配 CN key／增購 minimax 額度。
+- **自動停用門檻的副作用**：監控 job 在上游故障時也會被停用（連續 10 輪失敗）→ 故障期間等於失去監控，需留意。
+- 另：`09c7940b`（每日 Meta 記錄）11-30 20:05 起 4 輪全敗 → **11-30 每日筆記缺前五**；解析檔 `ptcgp_meta_20261130_*.json` 與 raw HTML 已在手（10 檔），可由既有解析檔補產，不需重新抓數。

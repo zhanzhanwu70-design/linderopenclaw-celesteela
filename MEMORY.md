@@ -89,3 +89,9 @@
 - 查核對象：`memory/ptcgp_meta_<YYYYMMDD>_std_comb.json`（原始數字）＋ `memory/ptcgp_meta_discord_<YYYYMMDD>.md`（筆記敘事）。前五 AWR／份額、三日變化、族群、份額前三、陷阱、對局數、C1 新舊卡差距逐項對照，貼文的四捨五入只允許到小數點後兩位，不得改動數值本身。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
 - **判讀「是否已送達」一律看 `openclaw cron runs` 的 `delivered=true`，不看 job `state`**（state 取最後一次 run，成功後再有失敗會顯示 error）。這是 11-27 與 11-30 兩次誤判的根因。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
 - 失敗提醒（`Automation ... failed N times`）可能是 stale alert：先查 runs 時間線確認之後是否有成功 run；若貼文已 delivered 則不需重跑、不需回報使用者。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+
+## provider 故障會連帶停用監控 job（2026-12-01 實測）
+- `Celesteela Keep-Alive`（`880b5c17`）於 11-30～12-01 連續 10 輪 provider 層失敗（DNS lookup failed／network connection error／rate limit）後**被 scheduler 自動停用**；手動觸發同樣失敗 → 障礙在 minimax 上游（Akamai 解析／路由抖動＋共享 Token Plan 額度見底），不是 job 設定。處置＝`openclaw cron enable` 重新啟用，設定不動。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+- **現況沒有可用的跨 provider 備援**：`providers.openai` 無 apiKey；`secrets/openai-api-key.txt` 打 API 回 429 `credit_balance_exhausted`（無 credits）；`api.openai.com` 在本機解析 IPv6-only 且 node 直連 connect timeout；`api.minimaxi.com`（CN 端點）以現有 minimax key 回 401。`modelPolicy.allow` 雖含 `openai/*` 但無憑證可用 → 跨 provider 備援需先補 credits／另配 key／增購額度。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+- **監控 job 被自動停用的副作用**：上游故障時監控同步死亡（連續 10 輪失敗即停用），故障期間等於沒有監控；且「自動停用」會把問題與症狀混在一起。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
+- **heartbeat turn 仍須精簡**：`heartbeat:celesteela` ce=7 的 timeout 有一部分是我自己造成（heartbeat turn 內做大量查核）。只讀 scratch ＋ 必要時一次 `cron get`，其餘留到非 heartbeat 時段。 <!-- project: github.com/zhanzhanwu70-design/linderopenclaw-celesteela -->
