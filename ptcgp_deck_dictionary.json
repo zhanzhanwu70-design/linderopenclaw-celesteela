@@ -15,7 +15,7 @@
    "Team Rockets Raticate ex",
    "Team Rockets Weezing ex"
   ],
-  "deck_names_count": 935,
+  "deck_names_count": 966,
   "card_names_count": 1543
  },
  "corrections": [
@@ -690,7 +690,7 @@
   "Mega Venusaur ex Arboliva": "超級妙蛙花 ex 奧琳尼亞",
   "Mega Mawile ex": "超級大嘴娃ex",
   "Meowscarada ex Ariados": "魔幻假面喵 ex 阿利多斯",
-  "Solgaleo ex Skarmory": "傑拉奧拉 ex 盔甲鳥",
+  "Solgaleo ex Skarmory": "索爾迦雷歐ex 盔甲鳥",
   "Silvally Oricorio": "銀伴戰獸 花舞鳥",
   "Suicune ex Chien-Pao ex": "水君 ex 古劍豹 ex",
   "Mega Gardevoir ex Ceruledge": "超級沙奈朵 ex 骨紋巨聲龍",
@@ -1545,7 +1545,38 @@
   "Wailord Charcadet": "吼鯨王 炭小侍",
   "Mega Lopunny ex Mega Lucario ex": "超級長耳兔ex 超級路卡利歐 ex",
   "Mega Lucario ex Snorlax": "超級路卡利歐 ex 卡比獸",
-  "Mega Pinsir ex Mantyke": "超級凱羅斯ex 小球飛魚"
+  "Mega Pinsir ex Mantyke": "超級凱羅斯ex 小球飛魚",
+  "Magnezone Greninja": "自爆磁怪 甲賀忍蛙",
+  "Luxray Zeraora": "倫琴貓 傑拉奧拉",
+  "Wigglytuff Espeon": "胖可丁 太陽伊布",
+  "Aegislash Skarmory": "堅盾劍怪 盔甲鳥",
+  "Celesteela Guzzlord": "鐵火輝夜 惡食大王",
+  "Dragonair Magby": "哈克龍 鴨嘴寶寶",
+  "Porygon-Z Armaldo": "多邊獸Ｚ 太古盔甲",
+  "Raticate Rampardos": "拉達 戰槌龍",
+  "Team Rockets Moltres ex": "火箭隊的火焰鳥 ex",
+  "Dustox Teal Mask Ogerpon ex": "毒粉蛾 厄鬼椪 碧草面具ex",
+  "Team Rocket's Moltres ex Moltres ex": "火箭隊的火焰鳥 ex 火焰鳥ex",
+  "Alolan Ninetales ex Suicune ex": "阿羅拉 九尾ex 水君ex",
+  "Charizard ex Ho-Oh ex": "噴火龍ex 鳳王ex",
+  "Darkrai ex Magnezone": "達克萊伊ex 自爆磁怪",
+  "Eevee ex Blastoise": "伊布ex 水箭龜",
+  "Galarian Cursola Tyrantrum": "伽勒爾 魔靈珊瑚 怪顎龍",
+  "Gardevoir Mega Mewtwo Y ex": "沙奈朵 超級超夢Yex",
+  "Gholdengo ex Mega Skarmory ex": "賽富豪ex 超級盔甲鳥ex",
+  "Ho-Oh ex Mega Rayquaza ex": "鳳王ex 超級烈空坐ex",
+  "Jolteon ex Sylveon ex": "雷伊布ex 仙子伊布ex",
+  "Lunala Mega Mewtwo Y ex": "露奈雅拉 超級超夢Yex",
+  "Mega Ampharos ex Raikou ex": "超級電龍ex 雷公ex",
+  "Mega Mewtwo Y ex Gardevoir": "超級超夢Yex 沙奈朵",
+  "Mega Sceptile ex Minior": "超級蜥蜴王ex 小隕星",
+  "Milotic ex Oricorio": "美納斯ex 花舞鳥",
+  "Mismagius ex Malamar": "夢妖魔ex 烏賊王",
+  "Pikachu ex Greninja": "皮卡丘ex 甲賀忍蛙",
+  "Snorlax ex Sylveon ex": "卡比獸ex 仙子伊布ex",
+  "Toxtricity ex Heliolisk": "電音魔 ex 光電傘蜥",
+  "Snorlax ex Sylveon": "卡比獸ex 仙子伊布",
+  "deck_names_count": 965
  },
  "card_names": {
   "Bulbasaur": "妙蛙種子",
@@ -3092,7 +3123,7 @@
   "Toxtricity": "電音魔",
   "Toxtricity ex": "電音魔 ex"
  },
- "last_updated": "2026-11-29",
+ "last_updated": "2026-12-01",
  "Mega Sableye ex": "超級勾魂眼 ex",
  "Mega Sableye": "超級勾魂眼",
  "Dedenne": "咚咚鼠",
@@ -3183,5 +3214,7 @@
   "B4a": "火箭隊的野心",
   "C1": "雙元融合"
  },
- "version": "4.0"
+ "version": "4.30",
+ "deck_names_count": 964,
+ "card_names_count": 1543
 }
