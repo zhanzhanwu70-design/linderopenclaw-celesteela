@@ -49,3 +49,7 @@
 [celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24551] Assistant: Model switched from minimax-portal/MiniMax-M3 to minimax/MiniMax-M3 (rate_limit).
 [celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24557] Assistant: Model switched from minimax/MiniMax-M3 to openai/gpt-5.4-mini (rate_limit).
 [celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24564] Assistant: Model switched from minimax-portal/MiniMax-M3 to minimax/MiniMax-M3 (rate_limit).
+[celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24570] Assistant: Model switched from minimax/MiniMax-M3 to openai/gpt-5.4-mini (rate_limit).
+[celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24682] User: Automation "heartbeat-celesteela" failed 7 times in a row Cause: timeout
+[celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24714] Assistant: ]<]minimax[>[<invoke name="exec">]<]minimax[>[<title>restore heartbeat session routing]<]minimax[>[</description>]<]minimax[>[<code>const [sh] = await catalog.search('run shell command'); const cmd = String.raw`cd /home/amr/.openclaw/workspace-celesteela &
+[celesteela/sessions/celesteela/a365590b-ef1a-4bb8-bdad-052262b578c9#L24714] Assistant: sessTarget=',d.get('sessionTarget'),'| sessKey=',d.get('sessionKey')) print(' light=',p.get('lightContext'),'| tools=',p.get('toolsAllow'),'| to=',p.get('timeoutSeconds'),'| ce=',st.get('consecutiveErrors'),'| last=',st.get('lastRunStatus')) print(' delive

@@ -1,0 +1,11 @@
+memory/ptcgp_raw_20261203_std.html  HTTP 200  588853 bytes
+memory/ptcgp_meta_20261203_std.json  rows=822  total_share=126.03
+memory/ptcgp_raw_20261203_std_comb.html  HTTP 200  147838 bytes
+memory/ptcgp_meta_20261203_std_comb.json  rows=222  total_share=126.05
+memory/ptcgp_raw_20261203_C1.html  HTTP 200  588862 bytes
+memory/ptcgp_meta_20261203_C1.json  rows=822  total_share=126.03
+memory/ptcgp_raw_20261203_C1_comb.html  HTTP 200  147847 bytes
+memory/ptcgp_meta_20261203_C1_comb.json  rows=222  total_share=126.05
+memory/ptcgp_raw_20261203_B4a.html  HTTP 200  668358 bytes
+memory/ptcgp_meta_20261203_B4a.json  rows=920  total_share=100.02
+DONE 20261203

@@ -192,10 +192,20 @@ OPENAI_API_KEY_DIR = /home/amr/.openclaw/secrets/openai-api-key.txt
 | 每日記錄 | `09c7940b-c32b-4336-928f-6f158947147d` | 每日 20:05 Asia/Taipei | 只寫 `memory/YYYY-MM-DD.md` 與 `memory/ptcgp_meta_discord_YYYYMMDD.md`，delivery=none 不發 Discord |
 | 三日彙整 | `6ddc8b4c-6963-4c68-9f01-5773722fbd76` | 每 72 小時 | 讀最近三天筆記，輸出前五名、500 字內，announce 到 Discord `channel:1338836482420510764` |
 
+> ⚠️ **2026-12-03 19:44 起兩個 job 皆已 disable（暫停更新）**。成因：Heysman（Discord channel 1338836482420510764）反映「AI 一直故障」並要求暫時停止更新。當時 `09c7940b` ce=7（末段為 429 Token Plan usage limit reached／timeout），`6ddc8b4c` 為 ok。
+> **恢復方式**：`openclaw cron enable 09c7940b-c32b-4336-928f-6f158947147d` 與 `openclaw cron enable 6ddc8b4c-6963-4c68-9f01-5773722fbd76`（設定未刪，enable 即恢復）。
+> **恢復前先確認**：MiniMax Token Plan 額度已回補，否則開回來只會繼續摔。OpenAI 備援 `openai/gpt-5.4-mini` key 有效但無 credits（429 insufficient_quota），等同沒有備援。
+> **不得自行 enable**：未經 Linder 或 Heysman 明確指示，不得自行恢復這兩個 job。
+
 ### 其他 Cron 實際狀態（2026-11-03 核對）
 - 翻譯更新 `72a0c6ef-3762-4ec5-b529-0cc1d9c585eb`：**已停用**（enabled=false，最後成功 2026-08-11）。字典翻譯改由每日 Meta job 順帶處理。
 - Video Auto-Monitor `a938be42-bca6-4ba0-8e6f-141f2b8b2fab`：**已刪除**（automation not found）。
-- 本機原生 heartbeat `46242a4c-915b-4f97-9163-5fd924f1f81e`（heartbeat:celesteela，每 30 分鐘）：payload=heartbeat，靠 scratch 傳遞狀態，`openclaw cron scratch <id>` 可讀寫。舊的 `~/.openclaw/task-queue/heartbeat_check.py` 機制已不存在，不要再找。
+- 本機原生 heartbeat `46242a4c-915b-4f97-9163-5fd924f1f81e`（heartbeat:celesteela，每 30 分鐘）：**2026-12-03 起改為 command 型 job**（`kind=command`，argv 跑 `/home/amr/.openclaw/task-queue/heartbeat_check.py --agent celesteela --human | tail -1`，cwd=workspace，timeoutSeconds=120，delivery announce → Discord `channel:1338836482420510764`/celesteela）。舊的 agent 型 payload + scratch 傳遞機制已廢除，`~/.openclaw/task-queue/heartbeat_check.py` 於 2026-12-03 重新建立（12-03 前該目錄整個消失，find 全機也無備份）。**改為 command 型的關鍵原因：agent 型每輪要打模型，minimax provider 層 socket 錯誤（UND_ERR_SOCKET/ECONNRESET）會讓模型呼叫遲遲不返回 → 撞 timeout 牆 → 連續 10 輪後 scheduler 自動停用；command 型不依賴模型，逾時結構上不可能發生。**
+  - 已知行為：agent 忙碌時排程會整輪延後（gateway log：`cron: admission remains deferred / Automation deferred while its agent is busy`，attempts=5），此時手動 `openclaw automations run <id>` 也只是 enqueued、state 不更新 → 判定 job 是否真的跑過要看 `openclaw cron get` 的 `lastRunAtMs` 是否前移。
+  - **2026-12-03 關鍵修正**：heartbeat 原本帶 `idleOnly: true`，agent 一忙就整輪跳過 → 手動 run 只顯示 enqueued、state 不動，看起來像沒修好。已 `openclaw cron edit 46242a4c --clear-idle-only`。驗證：18:29／18:30 兩輪 `status=ok`（31s／17s），`lastDeliveryStatus=delivered`，`consecutiveErrors=0`。其他三個 job 本來就沒有 idleOnly。
+  - **診斷要點**：`openclaw cron get` 的 state 只反映最後一次「真正執行」；被跳過的輪次只寫在 sqlite `cron_run_receipts`。要判斷 job 是否被跳過，必須查：`select status,error_text from cron_run_receipts where job_id=... order by started_at_ms desc`。log 裡的 storeKey 指向 `/home/amr/.openclaw/cron/jobs.json` 但該檔不存在——真正來源是 `/home/amr/.openclaw/state/openclaw.sqlite` 的 `cron_jobs` 表。
+  - **2026-12-03 19:20 二次修正（command 型也會 timeout）**：19:00／19:02／19:07 三輪全 `error: cron: job execution timed out`（剛好 120 秒）。真因不是模型，是**腳本內部太慢**：`heartbeat_check.py` 呼叫 `openclaw cron list --json` 走 gateway，`previews` 階段每次 10-16 秒，負載高時更久 → 吃掉 120 秒預算。已改為**直讀 sqlite** `cron_jobs` 表（唯讀 `file:...?mode=ro`），實測 0.038 秒；並把 `timeoutSeconds`/`noOutputTimeoutSeconds` 放寬到 180。19:14 槽驗證 `ok`（44 秒，delivered）。**規則：巡檢腳本不得呼叫走 gateway 的重型 CLI。**
+  - **寫檔教訓**：`write` 工具帶 `mode=append` 參數會**整份覆蓋**目標檔（曾把 `memory/2026-12-03.md` 78 行清成 9 行）。還原用 `git checkout --`。**之後寫 memory 一律用 shell `cat >> file <<'EOF'` 追加，或先 read 全文再整份 write。**
 - Celesteela Keep-Alive `880b5c17-1395-494b-8ed5-a25282eb8699`（每 3 小時探活，delivery=none）：2026-11-19 13:02 起 payload 為自足巡檢清單 + `lightContext=true`；`timeoutSeconds` 已於 2026-11-20 調為 **1800**（舊值 600 已過時）。fallbacks 現為兩路：`minimax/MiniMax-M3` → `openai/gpt-5.4-mini`（2026-12-02 讀回驗證；`minimax-portal/MiniMax-M2.7` 與 `MiniMax-M2.7-highspeed` 皆已從全部有 fallback 的 job 移除——M2.7 系列在本版 OpenClaw 已不可解析，屬死路，勿再單獨補回、勿與它們對抗）。model=`minimax-portal/MiniMax-M3`。診斷狀態寫在該 job 的 scratch。cron 執行期用 `automations` 工具受限（只允許讀自身），改設定要走 `openclaw cron edit <id> ...`。
 - **Keep-Alive 巡檢 token 紀律（2026-11-22 補）**：巡檢時**禁用 `automations runs`**（回傳每筆完整 summary，單次約 60–75KB）；改用 `openclaw cron list --json` ＋ python 欄位過濾（job 狀態）與 `openclaw cron get <id>`（設定讀回驗證），單次控制在數百 bytes。`~/.openclaw/skills/tool-output-discipline` 為 openclaw-managed，Skill Workshop 無法改寫，故規則記於此處與當日筆記。**注意：本檔案不會被 cron session 注入**（僅 workspace 主 session 讀取），故同樣禁令已於 2026-11-22 16:02 直接寫進 Keep-Alive job 自身 payload message 末段（語意保留，837B→960B）——單靠本處無法約束 cron 巡檢。
 
@@ -218,3 +228,41 @@ OPENAI_API_KEY_DIR = /home/amr/.openclaw/secrets/openai-api-key.txt
 - **已修（cron 層）**：`46242a4c` / `09c7940b` / `6ddc8b4c` 的 model 固定 `minimax-portal/MiniMax-M3`，fallbacks 統一 `minimax/MiniMax-M3` → `openai/gpt-5.4-mini`，移除死路 `minimax-portal/MiniMax-M2.7`；schedule／delivery／message 未動。`880b5c17` 原本就是這組，不動。
 - **待 owner 授權（cron session 內 `openclaw` 工具會回 needs owner's authority）**：① 在 `models.providers["minimax"].models[]` 與 `["minimax-portal"].models[]` 註冊 `{ "id": "MiniMax-M2.7", "name": "MiniMax-M2.7", "api": "anthropic-messages", "contextWindow": 204800, "maxTokens": 131072 }`（已用 `--config-override` 影子實測可跑通）；② 把 `minimax-portal/MiniMax-M3.1-Flash` 加進 `agents.defaults.modelPolicy.allow`。
 - **逾時教訓**：heartbeat 每 30 分一槽、timeoutSeconds 原為 1800 → 一次深度根因調查就會撞逾時牆並讓 `consecutiveErrors` 累積（連續 10 輪 scheduler 會自動停用）。已把 heartbeat timeoutSeconds 降到 1500，並在 job scratch 寫入本次診斷，讓後續輪次直接複用、不必重查。
+### 每日 Meta deterministic pipeline（2026-12-03 建立，零模型依賴）
+**目的**：每日 Meta 的 fetch→parse→analysis→report 全部改成可獨立執行的腳本鏈，模型不得位於關鍵路徑；模型故障時仍須有產物。
+
+**腳本鏈**：
+1. `scripts/meta_fetch_parse.py YYYYMMDD` → 抓 Limitless（5 個 URL）並產生 `memory/ptcgp_raw_<D>_*.html` 與 `memory/ptcgp_meta_<D>_*.json`
+2. `scripts/analysis_generic.py YYYYMMDD [YYYYMMDD...]` → 唯一數字來源；輸出 stdout 並寫 `memory/analysis_<D>.txt`
+3. `scripts/report_generic.py YYYYMMDD [--force]` → 八節報告 `memory/ptcgp_meta_discord_<D>.md`，並更新 predictions.json／reflections.md／memory/YYYY-MM-DD.md
+4. `scripts/daily_pipeline.sh YYYYMMDD [--force]` → 上述三步的串接（實測全程約 25 秒，零模型呼叫）
+
+**三道守門（皆已實測）**：
+- **新鮮度守門**：`report_generic.py` 比對當日與前一日 `ptcgp_meta_<D>_std.json` 的 md5，相同即 `ABORT`（exit 2），不寫任何 artifact → 杜絕用前日快照冒充當日報告。2026-12-03 22:30 實測：Limitless 仍服務 12-02 快照（live md5 `bfbdf7dbdb50e6127504a3b849c49c7a` 與 20:40 相同），12-03 資料上游尚不存在。
+- **覆寫保護**：報告檔已存在時需 `--force` 才覆寫（exit 3），避免覆蓋已發布的歷史報告。
+- **不發 Discord、不碰 cron**：pipeline 只寫本機檔案。發布與排程需另行授權。
+
+**預測驗證的正確性驗證**：以 PRED_20261129（檢查日 12-01）回歸測試，deterministic 驗證輸出 3/3 命中且**距離值與人工紀錄完全一致**（0.3896／0.2161／0.2218pt）。門檻解析支援含空格的牌組名（如「超級甲賀忍蛙 ex」「騎拉帝納 ex」「超級七夕青鳥 ex」）。
+
+**冪等性**：同一日期重跑產出逐字相同的報告與相同的 PRED 條目（去重集合排除本日自身條目 `CUR_ID` 後達成）。
+
+**已知舊腳本缺陷（analysis_2026120X.py 家族，generic 版已修正）**：
+- `analysis_20261203.py` 的第一條增量行標籤寫「12-02 vs 12-01」但計算的是 12-03 vs 12-01（off-by-one）→ generic 改為 DAY0 vs DAY1。
+- `analysis_20261202.py` 的 `prevb`（分支新增比對基準）與 `p2`（三日變化欄）皆比多數每日腳本少一天 → generic 採 `TB[DAY1]` 與 `IT[DAY3]`（與 12-01／12-03 腳本一致）。
+- `analysis_generic.py` 補天時原本會**重複同一日期**（單日期呼叫會讓 5 天全部同一日，增量與噪音帶全失真）→ 改為以前一日曆日補齊。
+
+### heartbeat timeout 的診斷紀律（2026-12-04 實測）
+- **command 型 job 的 timeout 是「命令執行 ＋ delivery」的總預算**。命令 0.02 秒跑完，但 Discord 送不出去 → 一樣記 `cron: job execution timed out` + `cron: command delivery failed`。**不可因此判定腳本有問題。**
+- **排查順序**：① 手動跑 payload 命令量耗時（< 1 秒則腳本無罪）→ ② 查 gateway log 的 delivery 條目 → ③ 查通道層錯誤（`channels/discord` 的 READY timeout／handshake timeout／ECONNRESET）→ ④ 查 `cron_run_receipts` 的 error_text。
+- **`lastRunStatus=ok` 不等於訊息已送達**：delivery 失敗會記為 `unknown_after_send`，job state 仍可能顯示 ok。判斷送達要查 gateway log 的 `cron-direct-delivery` 條目。
+- **本機 Discord 風暴放大**：同時掛 8 個 bot 帳號（celesteela／picturecat／mrmime／charizard／rowlet／gengar／roaringmoon／flaaffy；greninja disabled）。任何網路抖動後 8 個 client 各自重連會形成 reconnect storm，log 見 22 次 `discord client initialized` → handshake timeout 連環爆 → 全機 announce 失敗。排查時要看是「單一 agent」還是「全機」。
+- **本機網路判別法**：`curl https://discord.com/api/v10/gateway` + Node `wss://gateway.discord.gg` 握手實測；另取 limitless/github/openai 作對照組，區分「全面斷線」與「單通道抖動」。
+
+### Discord 送不到 ≠ 網路故障：先查 bot 是否被 timeout（2026-12-04 01:30 實測）
+- **症狀**：cron announce 一直 `unknown_after_send` + `403 code=50013 Missing Permissions`，但通道權限覆寫**看起來正常**（allow 含 SEND_MESSAGES）。
+- **判定守則**：`403` 但權限位元正常 → 幾乎一定是 **Discord timeout**（`communication_disabled_until`）。timeout 優先於所有 channel 權限覆寫，程式端無法繞過，只能由管理員解除。
+- **查法**：`GET /guilds/{gid}/members/{bot_id}` 看 `communication_disabled_until`；再用同一 token `POST /channels/{cid}/messages` 實測（**token 不可放進 argv／log**）。
+- **OpenClaw 自己的診斷句**（看到就代表同一情況）：`permission check did not identify missing ViewChannel/SendMessages (code=50013 status=403)`。
+- **`unknown_after_send` 的行為**：送出後收不到確認 → 標記並 **拒絕盲目重播**（避免重複），且 entry 會被加約 32 小時 backoff → 本 session 內不會再試。**看 `lastRunStatus=ok` 不能當送達證據**，要查 `lastDeliveryStatus` + `cron-direct-delivery` 條目 + 直接讀 channel。
+- **緩解**：`openclaw cron edit <id> --to channel:<可用channel> --best-effort-deliver`（通道故障不該讓 job 記 error）。
+- **本機 Discord 啟動錯開已內建**：log 會見 `[<agent>] delaying provider startup Ns to reduce Discord startup rate limits`（celesteela 10s → rowlet 70s）。
